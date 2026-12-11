@@ -1,6 +1,6 @@
 {
-  "_doc": "Sửa file này cho đúng repo của bạn. Các giá trị THAY_BANG_... là chỗ cần điền. Nếu làm một mình thì đặt require_approval=false (GitHub không cho tự approve PR của chính mình), khi đó cổng vẫn bắt buộc CI xanh và bạn gõ xác nhận.",
-  "owner": "Thanh1623",
+  "_doc": "Danh sách repo agent quản lý. Nếu làm một mình thì đặt require_approval=false (GitHub không cho tự approve PR của chính mình), khi đó cổng vẫn bắt buộc CI xanh và bạn gõ xác nhận. railway.service để trống = repo chưa gắn service Railway.",
+  "owner": "vcb-dev",
   "merge_policy": {
     "method": "squash",
     "require_approval": true,
@@ -21,32 +21,41 @@
   },
   "repos": [
     {
-      "github": "Thanh1623/THAY_BANG_TEN_REPO_BE",
-      "stack": "nest (điền lại nếu khác)",
+      "github": "vcb-dev/CHATVCB_FE",
+      "stack": "typescript frontend",
       "install": "npm ci",
       "lint": "npm run lint",
       "test": "npm test",
       "build": "npm run build",
       "merge_policy": { "require_approval": false },
       "railway": {
-        "service": "automationgenvideo-be",
+        "service": "",
         "environment": "production",
         "health_url": ""
       }
     },
     {
-      "github": "Thanh1623/THAY_BANG_TEN_REPO_AI",
-      "stack": "python (điền lại nếu khác)",
-      "install": "pip install -r requirements.txt",
-      "lint": "ruff check .",
-      "test": "pytest -q",
-      "build": "",
+      "github": "vcb-dev/CHATVCB_BE",
+      "stack": "typescript backend (node, Dockerfile)",
+      "install": "npm ci",
+      "lint": "npm run lint",
+      "test": "npm test",
+      "build": "npm run build",
       "merge_policy": { "require_approval": false },
       "railway": {
-        "service": "automationgenvideo-ai",
+        "service": "",
         "environment": "production",
         "health_url": ""
       }
+    },
+    {
+      "github": "vcb-dev/Chat_App_Flutter",
+      "stack": "flutter (dart)",
+      "install": "flutter pub get",
+      "lint": "flutter analyze",
+      "test": "flutter test",
+      "build": "",
+      "merge_policy": { "require_approval": false }
     }
   ]
 }
