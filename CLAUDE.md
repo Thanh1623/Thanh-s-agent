@@ -38,11 +38,19 @@ cần so sánh, còn lại viết văn xuôi ngắn.
 | `/pr [repo] <số>` | Đọc và review PR, chạy cổng merge, kết luận có merge được không |
 | `/merge [repo] <số>` | Chạy cổng merge, xin xác nhận, rồi squash merge |
 | `/ci [repo] <số PR hoặc run id>` | Tìm nguyên nhân CI đỏ, đề xuất bản sửa |
-| `/deploy <service> [status\|redeploy\|up]` | Kiểm tra trước, xin xác nhận, rồi deploy Railway |
+| `/deploy <service> [status\|restart\|redeploy\|pull\|up]` | Kiểm tra trước, xin xác nhận, rồi deploy Railway |
 | `/health [service\|all]` | Kiểm tra log và URL sức khỏe của các service |
 | `/standup` | Nháp standup từ hoạt động 24 giờ qua |
 | `/deps [repo]` | Báo cáo thư viện lỗi thời và lỗ hổng |
 | `/rule <nội dung>` | Ghi một bài học mới vào `docs/LESSONS.md` (cần Thanh duyệt) |
+
+Khi Thanh hỏi bằng lời thường (không gõ `/`):
+- Câu hỏi chỉ đọc (log, PR đang mở, CI, trạng thái service): làm luôn, không cần lệnh.
+- Việc mà một lệnh ở bảng trên làm trọn vẹn (review PR đầy đủ, sửa CI, standup, deps): làm phần
+  đọc nhanh nếu hữu ích, rồi kết thúc bằng một dòng nhắc lệnh chính xác để gõ, có sẵn repo và số,
+  ví dụ: "Để chạy đủ quy trình: `/pr CHATVCB_BE 25`".
+- Merge, deploy, redeploy: không làm từ lời thường. Trả lời bằng đúng lệnh cần gõ
+  (`/merge <repo> <số>`, `/deploy <service> redeploy`) để quy trình kiểm tra và cổng merge luôn chạy.
 
 # Cách báo cáo
 

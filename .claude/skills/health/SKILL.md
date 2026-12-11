@@ -3,24 +3,38 @@ name: health
 description: Kiểm tra sức khỏe các service Railway qua trạng thái, log gần nhất và URL sức khỏe
 argument-hint: "[service|all]"
 disable-model-invocation: true
-allowed-tools: Bash(railway status *) Bash(railway logs *) Bash(gh run list *)
+allowed-tools: Bash(railway status *) Bash(railway logs *) Bash(railway deployment list *) Bash(railway metrics *) Bash(gh run list *)
 ---
 
 Kiểm tra sức khỏe theo tham số: `$ARGUMENTS` (bỏ trống nghĩa là `all`)
 
+<!-- Phỏng theo railwayapp/railway-skills (MIT, © 2026 Railway Corporation), chỉ giữ phần đọc. -->
+
 ## Cách làm (chỉ đọc)
 
 1. Lấy danh sách service từ `agent.config.json` (`railway.service`). Tham số là tên service thì chỉ
-   kiểm tra service đó.
+   kiểm tra service đó. Mỗi lệnh chạy riêng, luôn có `--service` và `--lines` hoặc `--since`
+   (thiếu giới hạn thì `railway logs` chạy mãi không dừng).
 2. Với mỗi service:
-   - `railway status` để xem trạng thái deployment.
-   - `railway logs --service <tên>`, lấy khoảng 100 dòng cuối. Tìm: `ERROR`, `Exception`,
-     `Traceback`, `ECONNREFUSED`, `timeout`, `out of memory`, mã HTTP 4xx/5xx lặp lại.
+   - `railway deployment list --service <tên> --limit 3 --json`: trạng thái deployment gần nhất.
+   - `railway logs --service <tên> --since 1h --lines 200 --filter "@level:error"`: lỗi trong 1 giờ.
+     Không có gì thì đọc thêm `--filter "@level:warn"`. Ngoài ra để ý `Exception`, `Traceback`,
+     `ECONNREFUSED`, `timeout`, `out of memory`.
+   - `railway logs --service <tên> --http --status ">=400" --since 1h --lines 100`: request lỗi,
+     gom theo đường dẫn và mã.
+   - `railway metrics --service <tên> --since 1h --json`: CPU, RAM, mạng. Báo nếu gần chạm giới hạn.
    - Nếu `health_url` có giá trị: gọi một yêu cầu GET đơn giản, chỉ lấy mã trạng thái.
-3. Riêng dịch vụ crawl video (Threads, Facebook, TikTok): để ý các dấu hiệu nguồn chặn hoặc đổi
+   Cờ nào CLI báo không hỗ trợ thì bỏ cờ đó và nói rõ, không đoán.
+3. Có lỗi thì phân loại trước khi gợi ý cách sửa:
+   - **Build**: deployment `FAILED` lúc build, xem `railway logs --service <tên> --build --lines 200`.
+   - **Runtime**: build xong nhưng `CRASHED` hoặc restart liên tục: lệnh start sai, không nghe `$PORT`,
+     thiếu biến môi trường (chỉ nói tên biến nghi thiếu, không đọc giá trị), dịch vụ phụ thuộc chết.
+   - **Cấu hình**: chạy tốt rồi hỏng sau khi đổi cấu hình: hỏi Thanh vừa đổi gì trên dashboard.
+   - **Mạng**: domain lỗi, gọi giữa service thất bại: xem log HTTP và `--network --status dropped`.
+4. Riêng dịch vụ crawl video (Threads, Facebook, TikTok): để ý các dấu hiệu nguồn chặn hoặc đổi
    giao diện, như 403, 429, trang đăng nhập bất ngờ, kết quả rỗng liên tục, hay lỗi parse. Nói rõ
    nếu thấy crawler của một nền tảng bị hỏng riêng.
-4. Không in giá trị biến môi trường. Nếu log chứa token hoặc key thì che đi và cảnh báo.
+5. Không in giá trị biến môi trường. Nếu log chứa token hoặc key thì che đi và cảnh báo.
 
 ## Định dạng trả lời
 

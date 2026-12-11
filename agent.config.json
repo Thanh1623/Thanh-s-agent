@@ -43,9 +43,10 @@
       "build": "npm run build",
       "merge_policy": { "require_approval": false },
       "railway": {
-        "service": "",
+        "project": "alluring-mercy",
+        "service": "chatvcb-be",
         "environment": "production",
-        "health_url": ""
+        "health_url": "https://chatvcb-be-production.up.railway.app/api/health"
       }
     },
     {

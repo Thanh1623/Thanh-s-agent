@@ -14,6 +14,8 @@
       "Bash(python3 scripts/merge_gate.py *)",
       "Bash(railway status *)",
       "Bash(railway logs *)",
+      "Bash(railway deployment list *)",
+      "Bash(railway metrics *)",
       "Bash(npm outdated *)",
       "Bash(npm audit *)",
       "Bash(pip list *)"
@@ -27,6 +29,7 @@
       "Bash(git push *)",
       "Bash(railway up *)",
       "Bash(railway redeploy *)",
+      "Bash(railway restart *)",
       "Bash(railway deploy *)"
     ],
     "deny": [
@@ -38,6 +41,9 @@
       "Bash(gh api *)",
       "Bash(gh auth token *)",
       "Bash(railway variables *)",
+      "Bash(railway bucket credentials *)",
+      "Bash(railway environment *)",
+      "Bash(railway service delete *)",
       "Bash(railway variable *)",
       "Bash(railway run *)",
       "Bash(railway shell *)",
