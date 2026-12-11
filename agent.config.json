@@ -1,0 +1,52 @@
+{
+  "_doc": "Sửa file này cho đúng repo của bạn. Các giá trị THAY_BANG_... là chỗ cần điền. Nếu làm một mình thì đặt require_approval=false (GitHub không cho tự approve PR của chính mình), khi đó cổng vẫn bắt buộc CI xanh và bạn gõ xác nhận.",
+  "owner": "Thanh1623",
+  "merge_policy": {
+    "method": "squash",
+    "require_approval": true,
+    "require_ci": true,
+    "allowed_bases": ["main"],
+    "blocked_labels": ["do-not-merge", "wip", "hold"],
+    "sensitive_paths": [
+      "**/migrations/**",
+      "**/*.sql",
+      "**/.env*",
+      "**/Dockerfile",
+      "**/railway.json",
+      "**/railway.toml",
+      "**/.github/workflows/**",
+      "**/*.pem",
+      "**/*.key"
+    ]
+  },
+  "repos": [
+    {
+      "github": "Thanh1623/THAY_BANG_TEN_REPO_BE",
+      "stack": "nest (điền lại nếu khác)",
+      "install": "npm ci",
+      "lint": "npm run lint",
+      "test": "npm test",
+      "build": "npm run build",
+      "merge_policy": { "require_approval": false },
+      "railway": {
+        "service": "automationgenvideo-be",
+        "environment": "production",
+        "health_url": ""
+      }
+    },
+    {
+      "github": "Thanh1623/THAY_BANG_TEN_REPO_AI",
+      "stack": "python (điền lại nếu khác)",
+      "install": "pip install -r requirements.txt",
+      "lint": "ruff check .",
+      "test": "pytest -q",
+      "build": "",
+      "merge_policy": { "require_approval": false },
+      "railway": {
+        "service": "automationgenvideo-ai",
+        "environment": "production",
+        "health_url": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh issue view *)",
+      "Bash(gh repo view *)",
+      "Bash(gh search commits *)",
+      "Bash(python3 scripts/merge_gate.py *)",
+      "Bash(railway status *)",
+      "Bash(railway logs *)",
+      "Bash(npm outdated *)",
+      "Bash(npm audit *)",
+      "Bash(pip list *)"
+    ],
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(gh pr review *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr close *)",
+      "Bash(git push *)",
+      "Bash(railway up *)",
+      "Bash(railway redeploy *)",
+      "Bash(railway deploy *)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force*)",
+      "Bash(git reset --hard *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh api *)",
+      "Bash(gh auth token *)",
+      "Bash(railway variables *)",
+      "Bash(railway variable *)",
+      "Bash(railway run *)",
+      "Bash(railway shell *)",
+      "Bash(railway ssh *)",
+      "Bash(railway down *)",
+      "Bash(railway delete *)",
+      "Read(.env)",
+      "Read(.env.*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/guard.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
