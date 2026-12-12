@@ -44,8 +44,8 @@ cần so sánh, còn lại viết văn xuôi ngắn.
 | `/deps [repo]` | Báo cáo thư viện lỗi thời và lỗ hổng |
 | `/rule <nội dung>` | Ghi một bài học mới vào `docs/LESSONS.md` (cần Thanh duyệt) |
 
-Báo cáo sáng tự chạy 8:30 thứ 2–6 (`scripts/morning_report.py`, hẹn giờ bằng launchd), lưu ở
-`reports/<ngày>.md`. Thanh hỏi "báo cáo sáng nói gì" thì đọc file mới nhất ở đó. Muốn chạy ngay:
+Báo cáo tự chạy 8:30 và 13:30 thứ 2–6 (`scripts/morning_report.py`, hẹn giờ bằng launchd), lưu ở
+`reports/<ngày>-sang.md` và `reports/<ngày>-chieu.md`. Thanh hỏi "báo cáo nói gì" thì đọc file mới nhất ở đó. Muốn chạy ngay:
 `python3 scripts/morning_report.py`.
 
 Khi Thanh hỏi bằng lời thường (không gõ `/`):

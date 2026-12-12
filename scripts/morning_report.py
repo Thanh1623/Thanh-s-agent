@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Báo cáo sáng: sức khỏe service Railway và PR đang mở của các repo trong agent.config.json.
+"""Báo cáo sáng/chiều: sức khỏe service Railway và PR đang mở của các repo trong agent.config.json.
 
 Chỉ đọc (gh, railway status/logs, curl health_url), không gọi Claude, không in biến môi trường.
 Chạy:  python3 scripts/morning_report.py [--no-notify] [--selftest]
-Ra:    reports/<ngày>.md, thông báo trên Mac rồi mở file báo cáo.
+Ra:    reports/<ngày>-sang.md hoặc -chieu.md, thông báo trên Mac rồi mở file báo cáo.
 Hẹn giờ bằng launchd: xem scripts/com.thanh.agent.morning-report.plist.
 """
 from __future__ import annotations
@@ -252,9 +252,9 @@ def pr_section(cfg: dict, now: dt.datetime) -> tuple[list[str], int, int]:
     return lines + [""], len(rows), red
 
 
-def notify(text: str, path: Path) -> None:
+def notify(text: str, path: Path, title: str) -> None:
     safe = text.replace("\\", "").replace('"', "'")
-    run(["osascript", "-e", f'display notification "{safe}" with title "Agent: báo cáo sáng"'])
+    run(["osascript", "-e", f'display notification "{safe}" with title "{title}"'])
     run(["open", str(path)])
 
 
@@ -280,15 +280,16 @@ def main() -> int:
     summary = (f"❌ {n_severe} service hỏng, ⚠️ {n_bad - n_severe} có log lỗi · {n_find} cấu hình đáng ngờ"
                f" · {n_pr} PR đang mở ({n_red} CI đỏ)")
     local = dt.datetime.now()
-    body = [f"# Báo cáo sáng {local:%d/%m/%Y %H:%M}", "", f"**{summary}**", "",
+    buoi, slug = ("sáng", "sang") if local.hour < 12 else ("chiều", "chieu")
+    body = [f"# Báo cáo {buoi} {local:%d/%m/%Y %H:%M}", "", f"**{summary}**", "",
             *rw_lines, *find_lines, *pr_lines,
             "_Tạo tự động bởi scripts/morning_report.py (chỉ đọc). Hỏi agent để xem chi tiết._", ""]
-    out = ROOT / "reports" / f"{local:%Y-%m-%d}.md"
+    out = ROOT / "reports" / f"{local:%Y-%m-%d}-{slug}.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text("\n".join(body))
     print(summary, "->", out)
     if "--no-notify" not in sys.argv:
-        notify(summary, out)
+        notify(summary, out, f"Agent: báo cáo {buoi}")
     return 0
 
 
