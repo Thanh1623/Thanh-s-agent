@@ -22,6 +22,9 @@ Merge pull request theo tham số: `$ARGUMENTS`
    Hỏi: "Gõ ok để merge PR #<số> vào <base>".
 4. **Chỉ khi Thanh trả lời xác nhận rõ ràng** (ví dụ "ok", "merge đi") thì mới chạy:
    `gh pr merge <số> --repo <repo> --squash --delete-branch --match-head-commit <head_sha>`
+   Nếu owner của repo không phải `vcb-dev` thì merge bằng `Thanh1623` (xem LESSONS):
+   `gh auth switch -u Thanh1623 && gh pr merge ... ; gh auth switch -u vcb-dev`, rồi
+   `gh auth status` để chắc đã về `vcb-dev`.
    Cờ `--match-head-commit` đảm bảo chỉ merge đúng phiên bản vừa kiểm tra. Nếu có người
    push thêm commit trong lúc chờ thì lệnh sẽ thất bại, khi đó chạy lại từ bước 2.
 5. Kiểm tra lại: `gh pr view <số> --repo <repo> --json state,mergedAt,mergeCommit`.
