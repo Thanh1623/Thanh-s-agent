@@ -24,8 +24,10 @@ Chế độ (mặc định `status` nếu không ghi):
 
 ## Quy trình
 
-1. Tìm service trong `agent.config.json` (trường `railway.service`). Không có trong config thì hỏi,
-   không tự đoán.
+1. Tìm service trong `agent.config.json` (`repos[].railway.service` hoặc `railway_only[].service`).
+   Không có trong config thì hỏi, không tự đoán. Mọi lệnh railway bên dưới đều thêm
+   `--project <ID> --environment <env>` (ID tra từ `railway_projects`), vì service nằm ở nhiều project.
+   Service ghi chú "bản cũ" hoặc là database (Redis, Postgres) thì cảnh báo và hỏi lại trước.
 2. **Kiểm tra trước** (chỉ đọc):
    - `railway status` để xem project, environment, service đang trỏ tới.
    - CI của nhánh chính: `gh run list --repo <repo> --branch main --limit 3`. Nếu run mới nhất đang

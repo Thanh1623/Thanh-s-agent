@@ -1,9 +1,11 @@
 {
-  "_doc": "Danh sách repo agent quản lý. Nếu làm một mình thì đặt require_approval=false (GitHub không cho tự approve PR của chính mình), khi đó cổng vẫn bắt buộc CI xanh và bạn gõ xác nhận. railway.service để trống = repo chưa gắn service Railway.",
+  "_doc": "Danh sách repo agent quản lý. require_approval=false cho mọi repo (Thanh duyệt qua /pr rồi gõ xác nhận; GitHub không cho tự approve PR của chính mình). Cổng vẫn bắt buộc CI xanh và chặn PR bị changes requested. Muốn bắt buộc approve cho repo nào thì thêm merge_policy.require_approval=true vào repo đó. Repo không có khối railway = không chạy trên Railway. railway.project là tên trong railway_projects (tra ra ID). railway_only = service Railway không gắn repo nào của vcb-dev. Repo thiếu lệnh install/lint/test/build thì /ci tự đọc package.json hoặc pyproject của repo.",
   "owner": "vcb-dev",
+  "docker_org": "vcbdev",
+  "known_shared_sources": ["viejhaf/cqa-be:latest"],
   "merge_policy": {
     "method": "squash",
-    "require_approval": true,
+    "require_approval": false,
     "require_ci": true,
     "allowed_bases": ["main"],
     "blocked_labels": ["do-not-merge", "wip", "hold"],
@@ -19,6 +21,14 @@
       "**/*.key"
     ]
   },
+  "railway_projects": {
+    "alluring-mercy": "53080e16-6d56-4034-9e55-94766e56c0aa",
+    "fb-channel-views-api": "12478516-426b-40db-b2b2-1a3ecbd50bf6",
+    "insightful-generosity": "ed6a7eb8-9322-414d-b240-fd503dde9c64",
+    "jubilant-exploration": "db40b9f9-eab8-473d-bd54-3795abebfffb",
+    "victorious-delight": "3df3a2fd-6cba-48b8-be05-a0e2044f020e",
+    "superb-serenity": "ea021b38-11e8-4137-bf2d-0cb4db95e846"
+  },
   "repos": [
     {
       "github": "vcb-dev/CHATVCB_FE",
@@ -26,13 +36,7 @@
       "install": "npm ci",
       "lint": "npm run lint",
       "test": "npm test",
-      "build": "npm run build",
-      "merge_policy": { "require_approval": false },
-      "railway": {
-        "service": "",
-        "environment": "production",
-        "health_url": ""
-      }
+      "build": "npm run build"
     },
     {
       "github": "vcb-dev/CHATVCB_BE",
@@ -41,7 +45,6 @@
       "lint": "npm run lint",
       "test": "npm test",
       "build": "npm run build",
-      "merge_policy": { "require_approval": false },
       "railway": {
         "project": "alluring-mercy",
         "service": "chatvcb-be",
@@ -50,13 +53,344 @@
       }
     },
     {
+      "github": "vcb-dev/CHATVCB_AI",
+      "stack": "python",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "chatvcb-ai",
+        "environment": "production",
+        "health_url": ""
+      }
+    },
+    {
       "github": "vcb-dev/Chat_App_Flutter",
       "stack": "flutter (dart)",
       "install": "flutter pub get",
       "lint": "flutter analyze",
       "test": "flutter test",
-      "build": "",
-      "merge_policy": { "require_approval": false }
+      "build": ""
+    },
+
+    { "github": "vcb-dev/VcbAiAgent_FE", "stack": "javascript frontend" },
+    {
+      "github": "vcb-dev/VcbAiAgent_BE",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "vcbAiAgent-be",
+        "environment": "production",
+        "health_url": "https://vcb-be-production.up.railway.app/health"
+      }
+    },
+    {
+      "github": "vcb-dev/VcbAiAgent_AI",
+      "stack": "python",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "vcbAiAgent-ai",
+        "environment": "production",
+        "health_url": "https://vcb-ai-production.up.railway.app/health"
+      }
+    },
+
+    { "github": "vcb-dev/TalentManagement_FE", "stack": "typescript frontend" },
+    {
+      "github": "vcb-dev/TalentManagement_BE",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "talent-management-be",
+        "environment": "production",
+        "health_url": "https://talent-management-be-production-0c3e.up.railway.app/"
+      }
+    },
+    {
+      "github": "vcb-dev/TalentManagement_AI",
+      "stack": "python",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "talent-management-ai",
+        "environment": "production",
+        "health_url": ""
+      }
+    },
+
+    { "github": "vcb-dev/Enshido_FE", "stack": "typescript frontend" },
+    {
+      "github": "vcb-dev/Enshido_BE",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "Enshido-BE",
+        "environment": "production",
+        "health_url": "https://enshido-be-production-bf2b.up.railway.app/api/health"
+      }
+    },
+
+    { "github": "vcb-dev/vcbmanagement_fe", "stack": "typescript frontend" },
+    {
+      "github": "vcb-dev/vcbmanagement_be",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "vcb-management-be",
+        "environment": "production",
+        "health_url": "https://vcb-management-be-production.up.railway.app/api/v1/health"
+      }
+    },
+    {
+      "github": "vcb-dev/vcbmanagement_ai",
+      "stack": "python",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "vcb-management-ai",
+        "environment": "production",
+        "health_url": "https://vcb-management-ai-production.up.railway.app/health"
+      }
+    },
+
+    { "github": "vcb-dev/QMS_FE", "stack": "typescript frontend" },
+    {
+      "github": "vcb-dev/QMS_BE",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "qms-be",
+        "environment": "production",
+        "health_url": "https://qms-be-production.up.railway.app/api/health"
+      }
+    },
+
+    {
+      "github": "vcb-dev/Multi-warehouse-management_fe",
+      "stack": "typescript frontend"
+    },
+    {
+      "github": "vcb-dev/Multi-warehouse-management_be",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "warehouse-be",
+        "environment": "production",
+        "health_url": "https://warehouse-be-production.up.railway.app/api/health"
+      }
+    },
+
+    { "github": "vcb-dev/CQA_FE", "stack": "typescript frontend" },
+    {
+      "github": "vcb-dev/CQA_BE",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "cqa-be",
+        "environment": "production",
+        "health_url": "https://cqa-be-production-852f.up.railway.app/api/v1/health"
+      }
+    },
+    {
+      "github": "vcb-dev/CQA_AI",
+      "stack": "python",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "cqa-ai",
+        "environment": "production",
+        "health_url": ""
+      }
+    },
+
+    { "github": "vcb-dev/FE-T6", "stack": "typescript frontend" },
+    {
+      "github": "vcb-dev/BE_T6",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "BE_T6",
+        "environment": "production",
+        "health_url": ""
+      }
+    },
+
+    {
+      "github": "vcb-dev/AutomationGenVideo_FE",
+      "stack": "typescript frontend"
+    },
+    {
+      "github": "vcb-dev/AutomationGenVideo_BE",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "automationgenvideo-be",
+        "environment": "production",
+        "health_url": ""
+      }
+    },
+    {
+      "github": "vcb-dev/AutomationGenVideo_AI",
+      "stack": "python",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "automationgenvideo-ai",
+        "environment": "production",
+        "health_url": "https://automationgenvideo-ai-production.up.railway.app/"
+      }
+    },
+
+    { "github": "vcb-dev/VCB-E-commerce-FE", "stack": "typescript frontend" },
+    {
+      "github": "vcb-dev/VCB-E-commerce-BE",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "vcb-ecommerce-be",
+        "environment": "production",
+        "health_url": "https://vcb-ecommerce-be-production-0b787695.up.railway.app/api/health"
+      }
+    },
+
+    { "github": "vcb-dev/CPW_FE", "stack": "typescript frontend" },
+    {
+      "github": "vcb-dev/CPW_BE",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "CPW_BE",
+        "environment": "production",
+        "health_url": ""
+      }
+    },
+
+    { "github": "vcb-dev/LIVE_FE", "stack": "typescript frontend" },
+    {
+      "github": "vcb-dev/LIVE_BE",
+      "stack": "typescript backend",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "live-be",
+        "environment": "production",
+        "health_url": "https://live-be-production.up.railway.app/"
+      }
+    },
+    {
+      "github": "vcb-dev/LIVE_AI",
+      "stack": "python",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "live-ai",
+        "environment": "production",
+        "health_url": ""
+      }
+    },
+
+    {
+      "github": "vcb-dev/TYV-CRM_ai",
+      "stack": "python",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "tyv-crm-ai",
+        "environment": "production",
+        "health_url": ""
+      }
+    },
+    {
+      "github": "vcb-dev/dash_global",
+      "stack": "javascript",
+      "railway": {
+        "project": "alluring-mercy",
+        "service": "dash-global-be",
+        "environment": "production",
+        "health_url": "https://dash-global-be-production.up.railway.app/health"
+      }
+    },
+
+    { "github": "vcb-dev/ToolReupVideo_FE", "stack": "typescript frontend" },
+    { "github": "vcb-dev/ToolReupVideo_BE", "stack": "typescript backend" },
+    { "github": "vcb-dev/ToolReupVideo_AI", "stack": "python" },
+    { "github": "vcb-dev/VCBSalary_FE", "stack": "typescript frontend" },
+    { "github": "vcb-dev/VCBSalary_BE", "stack": "typescript backend" },
+    { "github": "vcb-dev/vcb_fe", "stack": "javascript frontend" },
+    { "github": "vcb-dev/vcb_be", "stack": "typescript backend" },
+    { "github": "vcb-dev/vcb_ai", "stack": "python" },
+    { "github": "vcb-dev/vcbflow_FE", "stack": "javascript frontend" },
+    { "github": "vcb-dev/adsVCB_BE", "stack": "typescript backend" },
+    { "github": "vcb-dev/perf-dash", "stack": "unknown" }
+  ],
+  "railway_only": [
+    {
+      "project": "alluring-mercy",
+      "service": "cqa-be-worker",
+      "environment": "production",
+      "health_url": "",
+      "note": "worker của CQA_BE, cùng image viejhaf/cqa-be"
+    },
+    {
+      "project": "alluring-mercy",
+      "service": "tyv-crm-be",
+      "environment": "production",
+      "health_url": "https://tyv-crm-be-production.up.railway.app/",
+      "note": "không thấy repo TYV-CRM_be trong vcb-dev"
+    },
+    {
+      "project": "alluring-mercy",
+      "service": "vcb-kesa-be",
+      "environment": "production",
+      "health_url": "",
+      "note": "không có repo trong vcb-dev"
+    },
+    {
+      "project": "alluring-mercy",
+      "service": "pancake-pos-sync",
+      "environment": "production",
+      "health_url": "",
+      "note": "cron 0 0 * * *, không có repo trong vcb-dev"
+    },
+    {
+      "project": "alluring-mercy",
+      "service": "vcb-video-agent",
+      "environment": "production",
+      "health_url": "",
+      "note": "image vcbdev/vcb-video-agent:mvp"
+    },
+    {
+      "project": "fb-channel-views-api",
+      "service": "api",
+      "environment": "production",
+      "health_url": "https://api-production-deef2.up.railway.app/health",
+      "note": "upload bằng CLI, không nối repo"
+    },
+    {
+      "project": "fb-channel-views-api",
+      "service": "facebook-refresh",
+      "environment": "production",
+      "health_url": "",
+      "note": "cron 0 17 * * *, gọi api /facebook/refresh"
+    },
+    {
+      "project": "insightful-generosity",
+      "service": "AutomationGenVideo_BE",
+      "environment": "production",
+      "health_url": "",
+      "note": "bản cũ nối repo, deploy gần nhất FAILED; bản đang chạy là automationgenvideo-be"
+    },
+    {
+      "project": "jubilant-exploration",
+      "service": "AutomationGenVideo_AI",
+      "environment": "production",
+      "health_url": "",
+      "note": "bản cũ nối repo; bản đang chạy là automationgenvideo-ai"
+    },
+    {
+      "project": "victorious-delight",
+      "service": "Redis",
+      "environment": "production",
+      "health_url": "",
+      "note": "database"
+    },
+    {
+      "project": "superb-serenity",
+      "service": "Postgres",
+      "environment": "production",
+      "health_url": "",
+      "note": "database"
     }
   ]
 }

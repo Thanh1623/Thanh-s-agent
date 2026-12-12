@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Báo cáo sáng 8:30 thứ 2–6. Cài: cp vào ~/Library/LaunchAgents rồi launchctl bootstrap gui/$(id -u) <file>.
+     Gỡ: launchctl bootout gui/$(id -u)/com.thanh.agent.morning-report -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.thanh.agent.morning-report</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/python3</string>
+    <string>/Users/macos/Documents/Thanh's Agent/Thanh-s-agent/scripts/morning_report.py</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/macos/Documents/Thanh's Agent/Thanh-s-agent</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>8</integer><key>Minute</key><integer>30</integer></dict>
+  </array>
+  <key>StandardOutPath</key>
+  <string>/Users/macos/Documents/Thanh's Agent/Thanh-s-agent/reports/launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/macos/Documents/Thanh's Agent/Thanh-s-agent/reports/launchd.log</string>
+</dict>
+</plist>

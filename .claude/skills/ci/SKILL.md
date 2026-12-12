@@ -23,7 +23,8 @@ Chẩn đoán CI theo tham số: `$ARGUMENTS`
 5. Đề xuất cách sửa cụ thể. Nếu cần sửa code:
    - Hỏi Thanh có muốn bạn sửa không, và repo đã clone ở thư mục nào trên máy.
    - Làm trên nhánh `claude/fix-ci-<chủ-đề>`, chạy lệnh test/lint/build trong `agent.config.json`
-     của repo đó để xác nhận trước khi đề xuất push.
+     của repo đó để xác nhận trước khi đề xuất push. Config không ghi lệnh thì lấy từ `scripts` trong
+     `package.json` (hoặc `pyproject.toml`, `pubspec.yaml`) và nói rõ đã dùng lệnh nào.
    - Mọi `git push` đều cần Thanh xác nhận. Không push vào `main`.
 
 ## Định dạng trả lời

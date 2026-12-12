@@ -12,9 +12,12 @@ Kiểm tra sức khỏe theo tham số: `$ARGUMENTS` (bỏ trống nghĩa là `a
 
 ## Cách làm (chỉ đọc)
 
-1. Lấy danh sách service từ `agent.config.json` (`railway.service`). Tham số là tên service thì chỉ
-   kiểm tra service đó. Mỗi lệnh chạy riêng, luôn có `--service` và `--lines` hoặc `--since`
-   (thiếu giới hạn thì `railway logs` chạy mãi không dừng).
+1. Lấy danh sách service từ `agent.config.json`: `repos[].railway` và `railway_only[]`. Tham số là tên
+   service, tên repo hoặc tên dự án (ví dụ "CQA") thì chỉ kiểm tra các service khớp. `all` thì bỏ qua
+   database (Redis, Postgres) và service đã ghi là "bản cũ", trừ khi Thanh hỏi riêng.
+   Mỗi lệnh chạy riêng, luôn có `--service <tên> --project <ID> --environment <env>` (ID tra từ
+   `railway_projects`) và `--lines` hoặc `--since` (thiếu giới hạn thì `railway logs` chạy mãi không dừng).
+   Service đang `SLEEPING` thì báo là đang ngủ, không gọi `health_url` để khỏi đánh thức.
 2. Với mỗi service:
    - `railway deployment list --service <tên> --limit 3 --json`: trạng thái deployment gần nhất.
    - `railway logs --service <tên> --since 1h --lines 200 --filter "@level:error"`: lỗi trong 1 giờ.
