@@ -291,6 +291,8 @@
         "health_url": ""
       }
     },
+    { "github": "VienChiBaoDev/TYV-CRM_fe", "stack": "typescript frontend" },
+    { "github": "VienChiBaoDev/TYV-CRM_be", "stack": "typescript backend" },
     {
       "github": "vcb-dev/dash_global",
       "stack": "javascript",
@@ -327,7 +329,7 @@
       "service": "tyv-crm-be",
       "environment": "production",
       "health_url": "https://tyv-crm-be-production.up.railway.app/",
-      "note": "không thấy repo TYV-CRM_be trong vcb-dev"
+      "note": "có thể build từ repo VienChiBaoDev/TYV-CRM_be (chưa xác nhận nguồn deploy)"
     },
     {
       "project": "alluring-mercy",
