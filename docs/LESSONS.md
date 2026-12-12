@@ -3,6 +3,7 @@
 Mỗi dòng là một quy tắc ngắn, cụ thể, do Thanh duyệt. Thêm bằng lệnh `/rule`.
 Định kỳ rà lại: xóa quy tắc lỗi thời hoặc mâu thuẫn.
 
+- Hai tài khoản GitHub, chia theo công cụ: `gh` luôn là `vcb-dev` (xem PR, approve, merge repo team); `git push` luôn là `Thanh1623` (cấu hình `credential.https://github.com.username`). Không tự `gh auth switch` sang tài khoản khác. PR mà agent tạo bằng `gh pr create` sẽ đứng tên `vcb-dev`, và `vcb-dev` không tự approve được PR của chính mình: với repo team, push nhánh rồi đưa link compare để Thanh tạo PR bằng `Thanh1623`.
 - Báo cáo kết quả test bằng số thật từ log. Không viết "test đều qua" nếu chưa thấy log.
 - PR do bot tạo (dependabot, renovate) vẫn phải qua cổng merge như PR thường.
 - Khi CI chưa chạy xong, chờ và kiểm tra lại. Không coi "đang chạy" là "đã qua".
