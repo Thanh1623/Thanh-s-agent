@@ -153,6 +153,10 @@ def findings_section(cfg: dict, statuses: dict[str, dict]) -> tuple[list[str], i
     branches_raw = run(["gh", "repo", "list", cfg["owner"], "--limit", "300", "--json", "name,defaultBranchRef"])
     branches = {r["name"]: (r.get("defaultBranchRef") or {}).get("name") or "main"
                 for r in json.loads(branches_raw or "[]")}
+    hidden = [r["github"].split("/")[1] for r in cfg["repos"] if r["github"].split("/")[1] not in branches]
+    if branches_raw is not None and hidden:
+        found.append(f"🔒 Tài khoản gh đang dùng không thấy {len(hidden)} repo trong config ({', '.join(hidden[:5])}"
+                     f"{'...' if len(hidden) > 5 else ''}): báo cáo này thiếu dữ liệu. Chạy `gh auth switch --user vcb-dev`.")
 
     def undeployed(repo: dict) -> str | None:
         rw = repo["railway"]
