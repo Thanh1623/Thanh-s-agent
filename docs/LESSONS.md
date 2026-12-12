@@ -3,7 +3,7 @@
 Mỗi dòng là một quy tắc ngắn, cụ thể, do Thanh duyệt. Thêm bằng lệnh `/rule`.
 Định kỳ rà lại: xóa quy tắc lỗi thời hoặc mâu thuẫn.
 
-- Hai tài khoản GitHub. `gh` mặc định luôn là `vcb-dev` (xem PR, CI, báo cáo sáng); `git push` luôn là `Thanh1623` (cấu hình `credential.https://github.com.username`). **Tạo PR** luôn bằng `Thanh1623`. **Merge**: repo của owner `vcb-dev` thì merge bằng `vcb-dev`; repo của owner khác (ví dụ `VienChiBaoDev`, repo cá nhân của Thanh) thì merge bằng `Thanh1623`. Dùng `Thanh1623` bằng cách đổi tạm trong cùng một lệnh và luôn đổi lại: `gh auth switch -u Thanh1623 && gh pr ... ; gh auth switch -u vcb-dev`, rồi `gh auth status` để chắc đã về `vcb-dev`. Không tự `gh auth switch` vì lý do nào khác.
+- Hai tài khoản GitHub. `gh` mặc định luôn là `vcb-dev` (xem PR, CI, báo cáo sáng); `git push` luôn là `Thanh1623` (cấu hình `credential.https://github.com.username`). **Tạo PR** luôn bằng `Thanh1623`. **Merge**: repo cá nhân của `Thanh1623` thì merge bằng `Thanh1623`; mọi repo khác (`vcb-dev`, `VienChiBaoDev`...) merge bằng `vcb-dev`. Dùng `Thanh1623` bằng cách đổi tạm trong cùng một lệnh và luôn đổi lại: `gh auth switch -u Thanh1623 && gh pr ... ; gh auth switch -u vcb-dev`, rồi `gh auth status` để chắc đã về `vcb-dev`. Không tự `gh auth switch` vì lý do nào khác.
 - Báo cáo kết quả test bằng số thật từ log. Không viết "test đều qua" nếu chưa thấy log.
 - PR do bot tạo (dependabot, renovate) vẫn phải qua cổng merge như PR thường.
 - Khi CI chưa chạy xong, chờ và kiểm tra lại. Không coi "đang chạy" là "đã qua".
