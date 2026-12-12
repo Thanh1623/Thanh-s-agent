@@ -2,7 +2,7 @@
 """Báo cáo sáng/chiều: sức khỏe service Railway và PR đang mở của các repo trong agent.config.json.
 
 Chỉ đọc (gh, railway status/logs, curl health_url), không gọi Claude, không in biến môi trường.
-Chạy:  python3 scripts/morning_report.py [--no-notify] [--selftest]
+Chạy:  python3 scripts/morning_report.py [--no-notify] [--selftest] [--catch-up]
 Ra:    reports/<ngày>-sang.md hoặc -chieu.md, thông báo trên Mac rồi mở file báo cáo.
 Hẹn giờ bằng launchd: xem scripts/com.thanh.agent.morning-report.plist.
 """
@@ -262,8 +262,16 @@ def notify(text: str, path: Path, title: str) -> None:
     run(["open", str(path)])
 
 
+def slot(local: dt.datetime) -> tuple[str, str]:
+    """Buổi của báo cáo theo mốc chạy: từ 13:30 là chiều, trước đó là sáng."""
+    return ("chiều", "chieu") if (local.hour, local.minute) >= (13, 30) else ("sáng", "sang")
+
+
 def main() -> int:
     if "--selftest" in sys.argv:
+        assert slot(dt.datetime(2026, 12, 14, 8, 30)) == ("sáng", "sang")
+        assert slot(dt.datetime(2026, 12, 14, 12, 45)) == ("sáng", "sang")
+        assert slot(dt.datetime(2026, 12, 14, 13, 30)) == ("chiều", "chieu")
         assert ci_label([]) == "không có CI"
         assert ci_label([{"name": "t", "status": "COMPLETED", "conclusion": "FAILURE"}]) == "❌ đỏ"
         assert ci_label([{"name": "t", "status": "IN_PROGRESS"}]) == "⏳ đang chạy"
@@ -273,6 +281,17 @@ def main() -> int:
         assert docker_owner("ghcr.io/railwayapp-templates/postgres-ssl:17") is None
         print("selftest ok")
         return 0
+    local = dt.datetime.now()
+    buoi, slug = slot(local)
+    out = ROOT / "reports" / f"{local:%Y-%m-%d}-{slug}.md"
+    # --catch-up (launchd dùng, cả lúc đăng nhập): chỉ chạy nếu buổi đã tới giờ mà chưa có báo cáo
+    if "--catch-up" in sys.argv:
+        if local.weekday() >= 5 or (local.hour, local.minute) < (8, 30):
+            print(f"{local:%Y-%m-%d %H:%M} bỏ qua: cuối tuần hoặc chưa tới 8:30")
+            return 0
+        if out.exists():
+            print(f"{local:%Y-%m-%d %H:%M} bỏ qua: đã có {out.name}")
+            return 0
     cfg = json.loads((ROOT / "agent.config.json").read_text())
     now = dt.datetime.now(dt.timezone.utc)
     projects = cfg["railway_projects"]
@@ -283,12 +302,9 @@ def main() -> int:
     pr_lines, n_pr, n_red = pr_section(cfg, now)
     summary = (f"❌ {n_severe} service hỏng, ⚠️ {n_bad - n_severe} có log lỗi · {n_find} cấu hình đáng ngờ"
                f" · {n_pr} PR đang mở ({n_red} CI đỏ)")
-    local = dt.datetime.now()
-    buoi, slug = ("sáng", "sang") if local.hour < 12 else ("chiều", "chieu")
     body = [f"# Báo cáo {buoi} {local:%d/%m/%Y %H:%M}", "", f"**{summary}**", "",
             *rw_lines, *find_lines, *pr_lines,
             "_Tạo tự động bởi scripts/morning_report.py (chỉ đọc). Hỏi agent để xem chi tiết._", ""]
-    out = ROOT / "reports" / f"{local:%Y-%m-%d}-{slug}.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text("\n".join(body))
     print(summary, "->", out)

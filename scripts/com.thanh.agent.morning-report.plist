@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Báo cáo 8:30 và 13:30 thứ 2–6. Cài: cp vào ~/Library/LaunchAgents rồi launchctl bootstrap gui/$(id -u) <file>.
+<!-- Báo cáo 8:30 và 13:30 thứ 2–6, chạy bù khi đăng nhập. Cài: cp vào ~/Library/LaunchAgents rồi launchctl bootstrap gui/$(id -u) <file>.
      Gỡ: launchctl bootout gui/$(id -u)/com.thanh.agent.morning-report -->
 <plist version="1.0">
 <dict>
@@ -10,7 +10,11 @@
   <array>
     <string>/usr/local/bin/python3</string>
     <string>/Users/macos/Documents/Thanh's Agent/Thanh-s-agent/scripts/morning_report.py</string>
+    <string>--catch-up</string>
   </array>
+  <!-- Chạy cả lúc đăng nhập: máy tắt qua giờ báo cáo thì đăng nhập xong sẽ chạy bù (--catch-up bỏ qua nếu đã có) -->
+  <key>RunAtLoad</key>
+  <true/>
   <key>WorkingDirectory</key>
   <string>/Users/macos/Documents/Thanh's Agent/Thanh-s-agent</string>
   <key>EnvironmentVariables</key>
