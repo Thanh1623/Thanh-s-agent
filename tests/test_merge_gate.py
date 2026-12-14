@@ -99,6 +99,17 @@ class EvaluateTests(unittest.TestCase):
         self.assertFalse(mg.evaluate(good_pr(reviewDecision=""), policy())["ok"])
         self.assertTrue(mg.evaluate(good_pr(reviewDecision=""), policy(require_approval=False))["ok"])
 
+    def test_blocked_only_by_review_passes_with_warning(self):
+        pr = good_pr(mergeStateStatus="BLOCKED", reviewDecision="REVIEW_REQUIRED")
+        r = mg.evaluate(pr, policy(require_approval=False))
+        self.assertTrue(r["ok"], r["reasons"])
+        self.assertTrue(any("cần approve" in w for w in r["warnings"]))
+        # vẫn chặn khi CI fail, khi chính sách bắt buộc approve, hoặc BLOCKED vì lý do khác
+        bad_ci = [{"name": "test", "status": "COMPLETED", "conclusion": "FAILURE"}]
+        self.assertFalse(mg.evaluate(dict(pr, statusCheckRollup=bad_ci), policy(require_approval=False))["ok"])
+        self.assertFalse(mg.evaluate(pr, policy())["ok"])
+        self.assertFalse(mg.evaluate(good_pr(mergeStateStatus="BLOCKED"), policy(require_approval=False))["ok"])
+
     def test_changes_requested_always_blocks(self):
         r = mg.evaluate(good_pr(reviewDecision="CHANGES_REQUESTED"), policy(require_approval=False))
         self.assertFalse(r["ok"])

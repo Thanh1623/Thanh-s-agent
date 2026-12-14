@@ -119,11 +119,17 @@ def evaluate(pr: dict, policy: dict, allow_sensitive: bool = False) -> dict:
         reasons.append("GitHub chưa xác định được PR có merge được không, hãy thử lại sau ít phút")
 
     merge_state = (pr.get("mergeStateStatus") or "").upper()
+    decision = (pr.get("reviewDecision") or "").upper()
+    # BLOCKED chỉ vì thiếu review: skill /merge sẽ approve bằng vcb-dev; CI vẫn được kiểm ở dưới
+    needs_review = merge_state == "BLOCKED" and decision == "REVIEW_REQUIRED"
     skip_state = (
         (merge_state == "DIRTY" and mergeable == "CONFLICTING")
         or (merge_state == "DRAFT" and pr.get("isDraft"))
         or (merge_state == "UNKNOWN" and mergeable != "MERGEABLE")
+        or needs_review
     )
+    if needs_review:
+        warnings.append("GitHub bắt buộc review: cần approve (vcb-dev) trước khi merge")
     if merge_state not in GOOD_MERGE_STATES and not skip_state:
         reasons.append(MERGE_STATE_MESSAGES.get(merge_state, f"Trạng thái merge bất thường: {merge_state or 'trống'}"))
 
@@ -139,7 +145,6 @@ def evaluate(pr: dict, policy: dict, allow_sensitive: bool = False) -> dict:
         if pending:
             reasons.append("CI chưa chạy xong: " + ", ".join(pending))
 
-    decision = (pr.get("reviewDecision") or "").upper()
     if decision == "CHANGES_REQUESTED":
         reasons.append("Reviewer đã yêu cầu thay đổi (changes requested)")
     elif policy["require_approval"] and decision != "APPROVED":
