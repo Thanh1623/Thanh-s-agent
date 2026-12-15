@@ -30,7 +30,7 @@ Merge pull request theo tham số: `$ARGUMENTS`
    Nếu cần approve, chạy trước:
    `gh pr review <số> --repo <repo> --approve`
    (luôn bằng `vcb-dev`, không đổi tài khoản), rồi merge:
-   `gh pr merge <số> --repo <repo> --squash --delete-branch --match-head-commit <head_sha>`
+   `gh pr merge <số> --repo <repo> --squash --match-head-commit <head_sha>`
    Nếu owner của repo là `Thanh1623` thì merge bằng `Thanh1623` (xem LESSONS):
    `gh auth switch -u Thanh1623 && gh pr merge ... ; gh auth switch -u vcb-dev`, rồi
    `gh auth status` để chắc đã về `vcb-dev`.
@@ -46,4 +46,5 @@ Merge pull request theo tham số: `$ARGUMENTS`
 - Không merge, không approve nếu chưa có xác nhận ở bước 5, kể cả khi cổng báo đủ điều kiện.
 - Không approve PR mà cổng merge chặn, và không approve chỉ để làm nó qua cổng.
 - Không dùng `--admin`, không bỏ `--match-head-commit`, không dùng `gh api` để merge.
+- Không xóa nhánh sau khi merge (không dùng `--delete-branch`): nhánh như `thanhnd_fe_dev` được dùng tiếp lâu dài.
 - Không merge nhiều PR cùng lúc. Mỗi PR một lần xác nhận.
