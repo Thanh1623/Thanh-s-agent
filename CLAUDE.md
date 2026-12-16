@@ -47,6 +47,7 @@ cần so sánh, còn lại viết văn xuôi ngắn.
 Báo cáo tự chạy 8:30 và 13:30 thứ 2–6 (`scripts/morning_report.py`, hẹn giờ bằng launchd), lưu ở
 `reports/<ngày>-sang.md` và `reports/<ngày>-chieu.md`. Thanh hỏi "báo cáo nói gì" thì đọc file mới nhất ở đó. Muốn chạy ngay:
 `python3 scripts/morning_report.py`.
+Thông báo PR mới trên Mac: `scripts/pr_watch.py`, launchd chạy mỗi 2 phút, log ở `reports/launchd.log`.
 
 Khi Thanh hỏi bằng lời thường (không gõ `/`):
 - Câu hỏi chỉ đọc (log, PR đang mở, CI, trạng thái service): làm luôn, không cần lệnh.
