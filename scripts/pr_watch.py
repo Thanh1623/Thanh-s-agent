@@ -23,12 +23,11 @@ def new_prs(prs: list[dict], seen: set[str], repos: set[str]) -> list[dict]:
     return [p for p in prs if p["url"] not in seen and p["repository"]["nameWithOwner"] in repos]
 
 
-def notify(p: dict) -> None:
-    title = f"PR mới: {p['repository']['name']} #{p['number']}" + (" [draft]" if p["isDraft"] else "")
-    # Tiêu đề PR do người khác viết: truyền qua argv để không bị hiểu thành lệnh AppleScript
+def notify(title: str, text: str) -> None:
+    # Nội dung do người khác viết (tiêu đề PR): truyền qua argv để không bị hiểu thành lệnh AppleScript
     run(["osascript", "-e", "on run argv",
          "-e", 'display notification (item 1 of argv) with title (item 2 of argv) sound name "Glass"',
-         "-e", "end run", "--", f"{p['author']['login']}: {p['title']}", title])
+         "-e", "end run", "--", text, title])
 
 
 def main() -> int:
@@ -47,7 +46,8 @@ def main() -> int:
     seen = set() if first else set(json.loads(SEEN.read_text()))
     if not first:
         for p in new_prs(prs, seen, repos):
-            notify(p)
+            notify(f"PR mới: {p['repository']['name']} #{p['number']}" + (" [draft]" if p["isDraft"] else ""),
+                   f"{p['author']['login']}: {p['title']}")
             print(f"{now} pr_watch: đã báo {p['url']}")
     SEEN.parent.mkdir(exist_ok=True)
     SEEN.write_text(json.dumps(sorted(seen | {p["url"] for p in prs})))

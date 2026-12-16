@@ -34,6 +34,16 @@ Kiểm tra sức khỏe theo tham số: `$ARGUMENTS` (bỏ trống nghĩa là `a
      thiếu biến môi trường (chỉ nói tên biến nghi thiếu, không đọc giá trị), dịch vụ phụ thuộc chết.
    - **Cấu hình**: chạy tốt rồi hỏng sau khi đổi cấu hình: hỏi Thanh vừa đổi gì trên dashboard.
    - **Mạng**: domain lỗi, gọi giữa service thất bại: xem log HTTP và `--network --status dropped`.
+   Nếu Thanh hỏi về cấu hình (CPU, RAM) hoặc RAM/CPU cao, xem thêm 7 ngày:
+   `railway metrics --service <tên> --since 7d --raw --json --cpu --memory` (thiếu `--raw` thì CLI báo lỗi
+   `stepSeconds`). Rồi đề xuất, kèm số đo làm căn cứ:
+   - Số theo giờ bị cộng dồn khi bản cũ và bản mới chạy chồng lúc deploy, nên có thể vượt cả giới hạn.
+     Thấy đỉnh lạ thì đối chiếu `railway deployment list` và lấy lại `--since/--until` hẹp quanh giờ đó.
+   - RAM nhiều lần trên 85% giới hạn khi không deploy: đề xuất tăng, và tìm việc gì gây ra trong log.
+   - RAM chỉ tăng, không giảm khi hết việc: nghi rò rỉ, tăng giới hạn chỉ là tạm.
+   - Không có giới hạn thật (ví dụ 24 GB): đề xuất đặt khoảng 2 lần đỉnh, tối thiểu 512 MB.
+   - Đang dư nhiều thì không cần hạ: Railway tính tiền theo lượng dùng thật, không theo giới hạn.
+   Không tự đổi cấu hình. Thanh tự chỉnh trên dashboard: service → Settings → Resource Limits.
 4. Riêng dịch vụ crawl video (Threads, Facebook, TikTok): để ý các dấu hiệu nguồn chặn hoặc đổi
    giao diện, như 403, 429, trang đăng nhập bất ngờ, kết quả rỗng liên tục, hay lỗi parse. Nói rõ
    nếu thấy crawler của một nền tảng bị hỏng riêng.
@@ -43,8 +53,10 @@ Kiểm tra sức khỏe theo tham số: `$ARGUMENTS` (bỏ trống nghĩa là `a
 
 Một bảng ngắn, mỗi service một dòng:
 
-| Service | Trạng thái | Vấn đề chính | Gợi ý |
-|---|---|---|---|
+| Service | Dự án | Trạng thái | Vấn đề chính | Gợi ý |
+|---|---|---|---|---|
+
+Cột Dự án luôn ghi tên repo (ví dụ `CQA_BE`), service không gắn repo thì ghi `Railway <tên project>`.
 
 Dùng ✅ (ổn), ⚠️ (cần theo dõi), ❌ (hỏng). Dưới bảng, nêu chi tiết cho các dòng ⚠️ và ❌ kèm
 trích dẫn log ngắn. Không kết luận "ổn" khi không đọc được log, hãy nói rõ là không kiểm tra được.
