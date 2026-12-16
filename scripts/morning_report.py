@@ -56,10 +56,16 @@ def configured_services(cfg: dict) -> list[dict]:
     out = []
     for r in cfg["repos"]:
         if r.get("railway", {}).get("service"):
-            out.append({**r["railway"], "label": r["github"].split("/")[1]})
+            out.append({**r["railway"], "du_an": r["github"].split("/")[1]})
     for s in cfg.get("railway_only", []):
-        out.append({**s, "label": s.get("note", "")})
+        out.append({**s, "du_an": f"Railway {s['project']}"})
     return out
+
+
+def ten_kem_du_an(cfg: dict, proj: str, service: str) -> str:
+    """'cqa-be' -> 'cqa-be (CQA_BE)'. Không gắn repo thì ghi tên project Railway."""
+    du_an = {(s["project"], s["service"]): s["du_an"] for s in configured_services(cfg)}
+    return f"{service} ({du_an.get((proj, service), f'Railway {proj}, chưa có trong config')})"
 
 
 def project_statuses(pid: str) -> dict[str, dict]:
@@ -120,12 +126,13 @@ def railway_section(cfg: dict, statuses: dict[str, dict]) -> tuple[list[str], in
         results = list(ex.map(lambda j: check_service(*j), jobs))
 
     bad = sorted((r for r in results if r["problems"]), key=lambda r: (r["icon"] != "❌", -(r["errors"] or 0)))
-    sleeping = [r["service"] for r in results if r["status"] == "SLEEPING"]
-    ok = [r["service"] for r in results if not r["problems"] and r["status"] != "SLEEPING"]
+    sleeping = [f"{r['service']} ({r['du_an']})" for r in results if r["status"] == "SLEEPING"]
+    ok = [f"{r['service']} ({r['du_an']})" for r in results if not r["problems"] and r["status"] != "SLEEPING"]
     lines = ["## Service Railway", ""]
     if bad:
-        lines += ["| Service | Dự án / ghi chú | Trạng thái | Vấn đề |", "|---|---|---|---|"]
-        lines += [f"| {r['icon']} {r['service']} | {r['label']} | {r['status']} | {'; '.join(r['problems'])} |"
+        lines += ["| Service | Dự án | Trạng thái | Vấn đề | Ghi chú |", "|---|---|---|---|---|"]
+        lines += [f"| {r['icon']} {r['service']} | {r['du_an']} | {r['status']} | {'; '.join(r['problems'])} "
+                  f"| {r.get('note', '')} |"
                   for r in bad]
     else:
         lines.append("Không service nào có vấn đề.")
@@ -169,7 +176,7 @@ def findings_section(cfg: dict, statuses: dict[str, dict]) -> tuple[list[str], i
         newer = [p["number"] for p in json.loads(raw or "[]") if p["mergedAt"] > info["deployed_at"]]
         if not newer:
             return None
-        return (f"📦 **{rw['service']}**: {len(newer)} PR đã merge sau lần deploy cuối "
+        return (f"📦 **{rw['service']} ({name})**: {len(newer)} PR đã merge sau lần deploy cuối "
                 f"({info['deployed_at'][:10]}), ví dụ #{newer[0]}. Code mới chưa lên production.")
 
     with ThreadPoolExecutor(6) as ex:
@@ -184,25 +191,25 @@ def findings_section(cfg: dict, statuses: dict[str, dict]) -> tuple[list[str], i
     # 3. Nhiều service chạy chung một image hoặc repo
     known = set(cfg.get("known_shared_sources", []))
     by_src: dict[str, list[str]] = {}
-    for _, name, i in infos:
+    for proj, name, i in infos:
         if i["source"]:
-            by_src.setdefault(i["source"], []).append(name)
+            by_src.setdefault(i["source"], []).append(ten_kem_du_an(cfg, proj, name))
     for src, names in sorted(by_src.items()):
         if len(names) > 1 and src not in known:
             found.append(f"🔀 **{', '.join(names)}** chạy chung `{src}`: đổi image là đổi cả hai, có thể cấu hình "
                          f"nhầm. Nếu cố ý thì thêm `{src}` vào `known_shared_sources` trong config.")
 
     # 4. Ghim tag cố định: `/deploy pull` sẽ không bao giờ kéo code mới
-    for _, name, i in infos:
+    for proj, name, i in infos:
         tag = i["image"].rsplit(":", 1)[1] if docker_owner(i["image"]) and ":" in i["image"] else None
         if tag and tag != "latest":
-            found.append(f"📌 **{name}** ghim tag `{tag}` (`{i['image']}`): pull chỉ kéo lại đúng bản này, "
+            found.append(f"📌 **{ten_kem_du_an(cfg, proj, name)}** ghim tag `{tag}` (`{i['image']}`): pull chỉ kéo lại đúng bản này, "
                          "không lấy code mới.")
 
     # 5. Deploy upload từ máy cá nhân: không biết đang chạy code bản nào
     for proj, name, i in infos:
         if not i["source"] and i["status"] != "-":
-            found.append(f"💻 **{name}** ({proj}) deploy bằng upload từ máy, không nối repo hay image: "
+            found.append(f"💻 **{ten_kem_du_an(cfg, proj, name)}** deploy bằng upload từ máy, không nối repo hay image: "
                          "không truy được đang chạy code bản nào.")
 
     # 6. Image lấy từ tài khoản Docker Hub ngoài tổ chức
